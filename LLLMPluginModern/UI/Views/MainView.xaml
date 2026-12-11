@@ -275,21 +275,22 @@
 
             <controls:TrafficLights/>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                        Margin="12,0" ClipToBounds="True">
                 <controls:Icon Data="{StaticResource Icon.Sparkles}" IsFilled="True" Width="17" Height="17" Margin="0,0,8,0"
                                Fill="{DynamicResource Brush.Intelligence}"/>
-                <TextBlock Text="AI Assistant" Style="{StaticResource Text.Title}"/>
+                <TextBlock Text="AI Assistant" Style="{StaticResource Text.Title}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Style="{StaticResource Button.Glass}" Height="30" Padding="11,0,10,0" Margin="0,0,6,0"
-                        Command="{Binding SettingsCommand}" ToolTip="Provider and model (Ctrl+,)">
+                        Command="{Binding SettingsCommand}" ToolTip="{Binding ModelName}" ToolTipService.InitialShowDelay="300">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Success}" Margin="0,0,8,0"/>
-                        <TextBlock Text="{Binding ProviderName}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ProviderName}" FontWeight="SemiBold" MaxWidth="120" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="·" Margin="6,0" Foreground="{DynamicResource Brush.TextTertiary}"/>
                         <TextBlock Text="{Binding ModelName}" Foreground="{DynamicResource Brush.TextSecondary}" FontWeight="Normal"
-                                   MaxWidth="210" TextTrimming="CharacterEllipsis"/>
+                                   MaxWidth="170" TextTrimming="CharacterEllipsis"/>
                         <controls:Icon Data="{StaticResource Icon.ChevronDown}" Width="12" Height="12" Margin="6,0,0,0"
                                        Foreground="{DynamicResource Brush.TextSecondary}"/>
                     </StackPanel>

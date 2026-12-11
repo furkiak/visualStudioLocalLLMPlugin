@@ -43,19 +43,17 @@ namespace LLLMPluginModern.UI.Controls
 
             var window = Window.GetWindow(this) as GlassWindow;
             if (_minimize != null)
+            {
                 _minimize.IsEnabled = window?.CanMinimize == true;
+                _minimize.ToolTip = "Minimize";
+            }
             if (_zoom != null)
                 _zoom.IsEnabled = window?.CanZoom == true;
         }
 
         private void OnClose(object sender, RoutedEventArgs e) => Window.GetWindow(this)?.Close();
 
-        private void OnMinimize(object sender, RoutedEventArgs e)
-        {
-            var window = Window.GetWindow(this);
-            if (window != null)
-                window.WindowState = WindowState.Minimized;
-        }
+        private void OnMinimize(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as GlassWindow)?.Minimize();
 
         private void OnZoom(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as GlassWindow)?.ToggleMaximize();
     }
