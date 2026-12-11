@@ -22,7 +22,7 @@ namespace LLLMPluginModern.UI.Views
 
             _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
             DataContext = viewModel;
-            CanMinimize = false;
+            CanMinimize = true; // minimizes Visual Studio together with the assistant (issue #6)
 
             viewModel.CloseAction = CloseWithResult;
             viewModel.SelectedResponseTextProvider = GetHighlightedAnswerText;

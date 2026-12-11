@@ -12,6 +12,11 @@ namespace LLLMPluginModern.UI.Controls
         private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
 
         private const int DWMWCP_ROUND = 2;
+
+        private const int GWL_STYLE = -16;
+        private const int WS_SYSMENU = 0x00080000;
+        private const uint GA_ROOTOWNER = 3;
+        private const int SW_MINIMIZE = 6;
         private const int DWMSBT_TRANSIENTWINDOW = 3; // Acrylic
 
         private static readonly Lazy<int> Build = new Lazy<int>(GetBuildNumber);
@@ -34,6 +39,43 @@ namespace LLLMPluginModern.UI.Controls
         {
             if (SupportsRoundedCorners)
                 TrySet(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND);
+        }
+
+        /// <summary>
+        /// Stops DWM from drawing the native minimize / maximize / close buttons. With the frame extended into the
+        /// client area (acrylic backdrop) they would otherwise show through the custom title bar, most visibly at
+        /// high display scales (issue #6). The window keeps its resize and snap behaviour.
+        /// </summary>
+        public static void HideCaptionButtons(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero)
+                return;
+            try
+            {
+                int style = GetWindowLong(hwnd, GWL_STYLE);
+                if ((style & WS_SYSMENU) != 0)
+                    SetWindowLong(hwnd, GWL_STYLE, style & ~WS_SYSMENU);
+            }
+            catch (Exception)
+            {
+                // Leave the style alone if user32 refuses.
+            }
+        }
+
+        /// <summary>Minimizes the top-level window that owns <paramref name="hwnd"/> (Visual Studio for our dialogs).</summary>
+        public static bool MinimizeRootOwner(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero)
+                return false;
+            try
+            {
+                IntPtr root = GetAncestor(hwnd, GA_ROOTOWNER);
+                return root != IntPtr.Zero && root != hwnd && ShowWindow(root, SW_MINIMIZE);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         public static bool TrySetAcrylicBackdrop(IntPtr hwnd)
@@ -69,6 +111,19 @@ namespace LLLMPluginModern.UI.Controls
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        private static extern int GetWindowLong(IntPtr hwnd, int index);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+        private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ShowWindow(IntPtr hwnd, int command);
 
         [DllImport("ntdll.dll")]
         private static extern int RtlGetVersion(ref OSVERSIONINFOEX versionInfo);

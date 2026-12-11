@@ -73,6 +73,7 @@ namespace LLLMPluginModern.UI.Controls
             base.OnSourceInitialized(e);
 
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            NativeMethods.HideCaptionButtons(hwnd);
             NativeMethods.SetDarkMode(hwnd, ThemeManager.IsDark);
             NativeMethods.SetRoundedCorners(hwnd);
 
@@ -90,6 +91,19 @@ namespace LLLMPluginModern.UI.Controls
         {
             ThemeManager.Apply(this);
             NativeMethods.SetDarkMode(new WindowInteropHelper(this).Handle, ThemeManager.IsDark);
+        }
+
+        /// <summary>
+        /// Minimizes the window. A modal dialog cannot be minimized on its own (the disabled owner would be left with
+        /// nothing to restore), so it minimizes its root owner, Visual Studio, and comes back with it.
+        /// </summary>
+        public void Minimize()
+        {
+            if (!CanMinimize)
+                return;
+            if (ComponentDispatcher.IsThreadModal && NativeMethods.MinimizeRootOwner(new WindowInteropHelper(this).Handle))
+                return;
+            WindowState = WindowState.Minimized;
         }
 
         public void ToggleMaximize()
