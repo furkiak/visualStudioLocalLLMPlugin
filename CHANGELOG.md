@@ -7,6 +7,13 @@ All notable changes to the Local LLM Plugin for Visual Studio.
 ### Added
 - A test project (`tests/LLLMPluginModern.Tests`, 81 xUnit tests) for the Markdown reader, `<think>` filtering, text tools, prompt building, endpoint normalization and the settings service, including the 3.x migration. The build workflow runs it before a release or Marketplace publish. The extension itself is unchanged.
 
+## [4.0.1] — 2026-12-12
+
+### Fixed
+- At high display scales (e.g. 250%) Windows' own minimize / maximize / close buttons showed through the title bar and covered the model picker (#6).
+- The assistant window can be minimized: it minimizes Visual Studio with it and comes back when Visual Studio is restored (#6).
+- Long provider and model names are trimmed in the title bar; the full model name is the tooltip (#6).
+
 ## [4.0.0] — 2026-10-11
 
 ### Added
