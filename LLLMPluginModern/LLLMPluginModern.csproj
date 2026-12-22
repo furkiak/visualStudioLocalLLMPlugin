@@ -85,6 +85,7 @@
 		<Compile Include="UI\Controls\NativeMethods.cs" />
 		<Compile Include="UI\Controls\TrafficLights.cs" />
 		<Compile Include="UI\Converters\Converters.cs" />
+		<Compile Include="UI\Services\AssistantWindowHost.cs" />
 		<Compile Include="UI\Services\DialogService.cs" />
 		<Compile Include="UI\Theming\ThemeManager.cs" />
 		<Compile Include="UI\ViewModels\AddViewModel.cs" />

@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using LLLMPluginModern.Core.Models;
 using LLLMPluginModern.UI.Controls;
 using LLLMPluginModern.UI.ViewModels;
 
@@ -22,9 +23,10 @@ namespace LLLMPluginModern.UI.Views
 
             _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
             DataContext = viewModel;
-            CanMinimize = true; // minimizes Visual Studio together with the assistant (issue #6)
+            CanMinimize = true;
+            ShowInTaskbar = true; // an independent window: it can go behind Visual Studio and must be reachable
 
-            viewModel.CloseAction = CloseWithResult;
+            viewModel.CloseAction = Close;
             viewModel.SelectedResponseTextProvider = GetHighlightedAnswerText;
             viewModel.SettingsChanged += (s, e) => RefreshTheme();
             viewModel.Messages.CollectionChanged += OnMessagesChanged;
@@ -43,17 +45,12 @@ namespace LLLMPluginModern.UI.Views
             };
         }
 
-        private void CloseWithResult(bool ok)
+        /// <summary>The command was used again while the window is open: take over the new selection.</summary>
+        public void Retarget(EditorContext context)
         {
-            try
-            {
-                DialogResult = ok;
-            }
-            catch (InvalidOperationException)
-            {
-                // Not shown as a dialog (e.g. design-time preview).
-                Close();
-            }
+            if (_viewModel.Retarget(context))
+                RefreshTheme();
+            PromptBox.Focus();
         }
 
         /// <summary>Restores the last size, clamped to the current screen so the footer is never off-screen.</summary>

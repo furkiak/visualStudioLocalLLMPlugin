@@ -2,10 +2,16 @@
 
 All notable changes to the Local LLM Plugin for Visual Studio.
 
-## [Unreleased]
+## [4.1.0] — 2026-12-23
+
+### Changed
+- The assistant no longer blocks Visual Studio. It is an independent window with its own UI thread: keep it open next to the editor, edit, build and debug while an answer is being written.
+- Press Ctrl+1 again while it is open to bring it to the front and hand it the new selection. The conversation continues.
+- It has its own taskbar button and minimizes on its own instead of taking Visual Studio with it.
 
 ### Added
-- A test project (`tests/LLLMPluginModern.Tests`, 81 xUnit tests) for the Markdown reader, `<think>` filtering, text tools, prompt building, endpoint normalization and the settings service, including the 3.x migration. The build workflow runs it before a release or Marketplace publish. The extension itself is unchanged.
+- If the code was edited after the assistant read it, Apply does not overwrite it. The window says so, stays open and copies the result to the clipboard.
+- A test project (`tests/LLLMPluginModern.Tests`, 87 xUnit tests) for the Markdown reader, `<think>` filtering, text tools, prompt building, endpoint normalization and the settings service, including the 3.x migration. The build workflow runs it before a release or Marketplace publish.
 
 ## [4.0.1] — 2026-12-12
 

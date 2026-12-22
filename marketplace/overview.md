@@ -11,6 +11,7 @@ Run models locally with **Ollama** or **LM Studio**, or use **OpenAI**, **Anthro
 
 - **Private by default** — use local models through Ollama, LM Studio, llama.cpp, vLLM, Jan or LocalAI and nothing leaves your machine.
 - **Your choice of cloud** — OpenAI, Anthropic and Google Gemini are one setting away. Every provider keeps its own URL, model and API key.
+- **Works next to your code** — the assistant is an independent window; keep typing, building and debugging while it answers.
 - **Answers as they are written** — responses stream token by token; press **Esc** to stop at any time.
 - **Built for code** — only the code is applied to the editor, indentation is matched, line endings are kept, and the whole change is a single **Ctrl+Z**.
 - **Looks at home on any theme** — dark and light Liquid Glass themes follow your Visual Studio theme, with real Windows 11 acrylic blur.

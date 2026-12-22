@@ -28,7 +28,7 @@ namespace LLLMPluginModern.UI.ViewModels
         private readonly ISettingsService _settingsService;
         private readonly IDialogService _dialogs;
         private readonly IClipboardService _clipboard;
-        private readonly EditorContext _context;
+        private EditorContext _context;
         private readonly List<ChatMessage> _history = new List<ChatMessage>();
 
         private AppSettings _settings;
@@ -73,13 +73,13 @@ namespace LLLMPluginModern.UI.ViewModels
             SettingsCommand = new RelayCommand(_ => OpenSettings(), _ => !IsBusy);
             AboutCommand = new RelayCommand(_ => _dialogs.ShowAbout());
 
-            ApplyCommand = new RelayCommand(_ => Apply(ApplyMode.ReplaceSelection), _ => CanApply);
-            InsertBelowCommand = new RelayCommand(_ => Apply(ApplyMode.InsertBelow), _ => CanApply);
+            ApplyCommand = new AsyncRelayCommand(_ => ApplyAsync(BuildApplyRequest(ApplyMode.ReplaceSelection)), _ => CanApply, ReportError);
+            InsertBelowCommand = new AsyncRelayCommand(_ => ApplyAsync(BuildApplyRequest(ApplyMode.InsertBelow)), _ => CanApply, ReportError);
             CopyResultCommand = new RelayCommand(_ => CopyResult(), _ => CanApply);
             CancelCommand = new RelayCommand(_ => Cancel());
 
             CopyBlockCommand = new RelayCommand(p => Copy((p as ResponseBlockViewModel)?.Content, "Code copied to the clipboard."), p => p is ResponseBlockViewModel);
-            ApplyBlockCommand = new RelayCommand(p => ApplyBlock(p as ResponseBlockViewModel), p => p is ResponseBlockViewModel && !IsBusy);
+            ApplyBlockCommand = new AsyncRelayCommand(p => ApplyBlockAsync(p as ResponseBlockViewModel), p => p is ResponseBlockViewModel && !IsBusy, ReportError);
             CopyMessageCommand = new RelayCommand(p => Copy((p as ChatItemViewModel)?.Text, "Answer copied to the clipboard."), p => (p as ChatItemViewModel)?.Text?.Length > 0);
             UseAsInputCommand = new RelayCommand(p => UseAsInput(p as ChatItemViewModel), p => (p as ChatItemViewModel)?.HasResult == true && !IsBusy);
             ToggleContextCommand = new RelayCommand(_ => IsContextExpanded = !IsContextExpanded);
@@ -196,13 +196,13 @@ namespace LLLMPluginModern.UI.ViewModels
 
         public bool CanApply => !IsBusy && LastResult != null;
 
-        /// <summary>Set when the window closes with "Apply"; consumed by the command that opened the window.</summary>
-        public ApplyRequest PendingApply { get; private set; }
+        /// <summary>Applies a result to the editor and returns null, or an error message for the user.</summary>
+        public Func<EditorContext, ApplyRequest, Task<string>> ApplyHandler { get; set; }
 
         /// <summary>Provided by the view: text the user highlighted inside an answer, if any.</summary>
         public Func<string> SelectedResponseTextProvider { get; set; }
 
-        public Action<bool> CloseAction { get; set; }
+        public Action CloseAction { get; set; }
 
         /// <summary>Raised after settings were saved so the view can refresh the theme.</summary>
         public event EventHandler SettingsChanged;
@@ -394,6 +394,28 @@ namespace LLLMPluginModern.UI.ViewModels
             SetStatus(StatusKind.Idle, InitialStatus());
         }
 
+        /// <summary>
+        /// Points the open conversation at a new editor selection. Returns false while an answer is being written,
+        /// because that answer belongs to the code it was asked about, or when there is nothing new to take over.
+        /// </summary>
+        public bool Retarget(EditorContext context)
+        {
+            if (IsBusy || !_context.ShouldSwitchTo(context))
+                return false;
+
+            _context = context;
+            _selectedText = context.SelectedText ?? "";
+            IncludeFileContext = _includeFileContext;
+            OnPropertyChanged(nameof(SelectedText));
+            OnPropertyChanged(nameof(HasContext));
+            OnPropertyChanged(nameof(ContextTitle));
+            OnPropertyChanged(nameof(ContextSubtitle));
+            OnPropertyChanged(nameof(CanIncludeFile));
+            if (context.HasSelection)
+                SetStatus(StatusKind.Idle, "New selection from " + ContextTitle + ". Apply now goes there.");
+            return true;
+        }
+
         private void Cancel()
         {
             if (IsBusy)
@@ -401,7 +423,7 @@ namespace LLLMPluginModern.UI.ViewModels
                 Stop();
                 return;
             }
-            CloseAction?.Invoke(false);
+            CloseAction?.Invoke();
         }
 
         private void UpdateLastFlags()
@@ -428,22 +450,29 @@ namespace LLLMPluginModern.UI.ViewModels
             return new ApplyRequest(Markdown.ExtractCode(last.Text, out _), mode, isCode: true);
         }
 
-        private void Apply(ApplyMode mode)
+        /// <summary>Closes the window once the editor took the result; otherwise says why and keeps the conversation.</summary>
+        private async Task ApplyAsync(ApplyRequest request)
         {
-            var request = BuildApplyRequest(mode);
-            if (request == null || request.Text.Length == 0)
+            if (request == null || request.Text.Length == 0 || ApplyHandler == null)
                 return;
-            PendingApply = request;
-            CloseAction?.Invoke(true);
+
+            string error = await ApplyHandler(_context, request);
+            if (error == null)
+            {
+                CloseAction?.Invoke();
+                return;
+            }
+
+            _clipboard.SetText(request.Text);
+            SetStatus(StatusKind.Error, error + " The result was copied to the clipboard instead.");
         }
 
-        private void ApplyBlock(ResponseBlockViewModel block)
+        private Task ApplyBlockAsync(ResponseBlockViewModel block)
         {
             if (block == null || string.IsNullOrEmpty(block.Content))
-                return;
+                return Task.CompletedTask;
             bool isToolOutput = Messages.Any(m => m.IsTool && m.Blocks.Contains(block));
-            PendingApply = new ApplyRequest(block.Content, ApplyMode.ReplaceSelection, isCode: !isToolOutput);
-            CloseAction?.Invoke(true);
+            return ApplyAsync(new ApplyRequest(block.Content, ApplyMode.ReplaceSelection, isCode: !isToolOutput));
         }
 
         private void CopyResult()

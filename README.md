@@ -39,7 +39,13 @@ one-click quick actions and a single-step undoable apply, all in a macOS-inspire
 
 <a name="english"></a>
 
-## ✨ What's new in 4.0
+## ✨ What's new in 4.1
+
+- **The assistant no longer blocks Visual Studio.** Keep it open next to the editor while you type, build and debug.
+- **Ctrl+1 follows you.** Press it again on another selection and the open conversation takes it over.
+- **Your edits are safe.** If the code changed after the assistant read it, Apply doesn't overwrite it.
+
+## What's new in 4.0
 
 Version 4.0 is a ground-up refresh of the extension: new interface, new engine, new features — and a long list of fixes.
 
@@ -155,7 +161,7 @@ Open **Settings** (Ctrl+, or the sliders icon), choose the provider, paste your 
 
 | Shortcut | Action |
 |---|---|
-| `Ctrl+1` | Open the assistant (global Visual Studio shortcut) |
+| `Ctrl+1` | Open the assistant, or hand the open one a new selection (global Visual Studio shortcut) |
 | `Enter` | Send the prompt |
 | `Ctrl+Enter` | New line in the prompt |
 | `Shift+Enter` | Apply the result to the editor (replace selection) |
@@ -198,7 +204,7 @@ LLLMPluginModern/
 │   ├── Controls/      GlassWindow (custom chrome, Win11 acrylic), TrafficLights, Icon
 │   ├── ViewModels/    MVVM: chat, settings and dialogs; async commands
 │   └── Views/         Assistant window, settings and dialogs
-├── VisualStudio/      Command, editor integration (ITextBuffer edits, undo transaction), dialog owner, theme detection
+├── VisualStudio/      Command, editor integration (ITextBuffer edits, undo transaction), theme detection
 └── AppServices.cs     Composition root
 tests/LLLMPluginModern.Tests/   xUnit tests for Core, endpoint handling and the settings service
 ```
@@ -208,6 +214,7 @@ Design decisions:
 - **Streaming pipeline** — one base class handles sending, user cancellation, idle timeouts, HTTP/JSON error extraction and friendly connection messages; each provider only parses its own stream format. UI updates are batched (about 20 per second) so even very fast local models keep the window smooth.
 - **Modern editor API** — edits use `ITextBuffer` with an undo transaction instead of DTE `TextSelection`, so they are atomic, fast, and free of auto-format side effects.
 - **No dependency conflicts in `devenv.exe`** — the package contains only the extension itself; `Newtonsoft.Json` comes from Visual Studio. The DI container and polyfill packages of 3.x were replaced by a small composition root.
+- **Its own UI thread** — the assistant window runs its own message loop, so Visual Studio never waits for it and never takes its keys. Edits are marshalled back to the Visual Studio thread.
 - **Theme-aware resources** — every color is a `DynamicResource`, so switching Dark/Light re-skins open windows instantly.
 
 ## 🛠️ Building from source
@@ -263,7 +270,13 @@ Pull requests are welcome. For larger changes, please open an issue first to dis
 Modelleri **Ollama** veya **LM Studio** ile tamamen yerelde çalıştırın ya da **OpenAI**, **Anthropic** ve **Google Gemini** kullanın.
 Akış hâlinde gelen yanıtlar, tek tıkla hızlı eylemler ve tek adımda geri alınabilen uygulama — hepsi macOS'tan ilham alan *Liquid Glass* arayüzünde.
 
-### ✨ 4.0 ile gelen yenilikler
+### ✨ 4.1 ile gelen yenilikler
+
+- **Asistan artık Visual Studio'yu kilitlemiyor.** Pencere açıkken kod yazmaya, derlemeye ve hata ayıklamaya devam edebilirsiniz.
+- **Ctrl+1 yeni seçimi alır.** Başka bir kod seçip tekrar basın; açık sohbet o kodla devam eder.
+- **Değişiklikleriniz korunur.** Asistan okuduktan sonra kod değiştiyse Uygula üzerine yazmaz.
+
+### 4.0 ile gelen yenilikler
 
 - **Liquid Glass tasarım** — yarı saydam cam yüzeyler, kapsül düğmeler, Apple sistem renkleri, macOS trafik ışıkları, yumuşak "aurora" arka plan ve model yazarken animasyonlu *zekâ parıltısı*. **Visual Studio temasını takip eden** koyu ve açık tema; Windows 11'de pencere arkasında gerçek **akrilik bulanıklık**.
 - **Canlı akış (streaming)** — tüm sağlayıcılarda yanıt kelime kelime gelir; **Esc** ile anında durdurulur.

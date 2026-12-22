@@ -17,6 +17,15 @@ namespace LLLMPluginModern
     {
         public const string PackageGuidString = "769e069e-24ac-44f5-ab7c-6983dcc1e77a";
 
+        private OpenAssistantCommand _command;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                _command?.Dispose();
+            base.Dispose(disposing);
+        }
+
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
             await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
@@ -26,7 +35,8 @@ namespace LLLMPluginModern
                 var editor = await VsEditorService.CreateAsync(this);
                 var services = AppServices.CreateDefault(editor);
                 ThemeManager.Configure(() => services.Settings.Load(), VsHost.IsDarkTheme);
-                await OpenAssistantCommand.InitializeAsync(this, services);
+                VsHost.CaptureTheme();
+                _command = await OpenAssistantCommand.InitializeAsync(this, services);
             }
             catch (Exception ex)
             {

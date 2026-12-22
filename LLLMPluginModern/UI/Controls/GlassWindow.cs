@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -24,6 +25,8 @@ namespace LLLMPluginModern.UI.Controls
         public static readonly DependencyProperty CanMinimizeProperty = DependencyProperty.Register(
             nameof(CanMinimize), typeof(bool), typeof(GlassWindow), new PropertyMetadata(false));
 
+        [ThreadStatic] private static List<GlassWindow> _shown;
+
         private readonly bool _useBackdrop;
 
         public GlassWindow()
@@ -45,6 +48,9 @@ namespace LLLMPluginModern.UI.Controls
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             ShowInTaskbar = false;
         }
+
+        /// <summary>The most recently opened window of the current thread that is still open: the owner for a new dialog.</summary>
+        public static GlassWindow LastOpened => _shown == null || _shown.Count == 0 ? null : _shown[_shown.Count - 1];
 
         /// <summary>True when the Windows 11 acrylic backdrop is rendering behind the window.</summary>
         public bool IsBackdropActive
@@ -71,6 +77,7 @@ namespace LLLMPluginModern.UI.Controls
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
+            (_shown ?? (_shown = new List<GlassWindow>())).Add(this);
 
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             NativeMethods.HideCaptionButtons(hwnd);
@@ -84,6 +91,12 @@ namespace LLLMPluginModern.UI.Controls
                     source.CompositionTarget.BackgroundColor = Colors.Transparent;
                 IsBackdropActive = NativeMethods.TrySetAcrylicBackdrop(hwnd);
             }
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _shown?.Remove(this);
+            base.OnClosed(e);
         }
 
         /// <summary>Re-applies the palette after the user changed the theme in Settings.</summary>

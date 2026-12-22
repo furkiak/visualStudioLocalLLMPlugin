@@ -47,6 +47,7 @@ namespace LLLMPluginModern.VisualStudio
         {
             public IWpfTextView View;
             public ITrackingSpan Span;
+            public string OriginalText;
             public ITrackingSpan[] BoxSpans;
             public bool ReplaceWholeLine;
             public bool SelectionEndsWithLineBreak;
@@ -121,6 +122,7 @@ namespace LLLMPluginModern.VisualStudio
             }
 
             handle.Span = snapshot.CreateTrackingSpan(span, SpanTrackingMode.EdgeInclusive);
+            handle.OriginalText = span.GetText();
             ITextSnapshot documentSnapshot = documentBuffer.CurrentSnapshot;
 
             return new EditorContext
@@ -152,6 +154,10 @@ namespace LLLMPluginModern.VisualStudio
             ITextSnapshot snapshot = buffer.CurrentSnapshot;
             string newLine = context.NewLine;
             string text = TextTools.NormalizeNewLines(request.Text, newLine);
+
+            // The editor stays usable while the assistant is open, so the code may have been edited since.
+            if (request.Mode == ApplyMode.ReplaceSelection && handle.Span.GetText(snapshot) != handle.OriginalText)
+                return "The code in the editor changed after the assistant read it, so it was not replaced. Select it again and press Ctrl+1 to continue with the new version.";
 
             SnapshotSpan target;
             string insertText;

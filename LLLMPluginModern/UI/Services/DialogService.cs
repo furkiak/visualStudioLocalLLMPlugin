@@ -1,9 +1,9 @@
 ﻿using System;
-using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows;
 using LLLMPluginModern.Core.Interfaces;
+using LLLMPluginModern.UI.Controls;
 using LLLMPluginModern.UI.ViewModels;
 using LLLMPluginModern.UI.Views;
 
@@ -72,7 +72,8 @@ namespace LLLMPluginModern.UI.Services
         /// <summary>Shows a dialog centered on the currently active window (the assistant itself).</summary>
         private static bool? ShowDialog(Window dialog)
         {
-            var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && !ReferenceEquals(w, dialog));
+            // Application.Current belongs to Visual Studio's UI thread; the assistant runs on its own.
+            var owner = GlassWindow.LastOpened;
             if (owner != null)
             {
                 dialog.Owner = owner;

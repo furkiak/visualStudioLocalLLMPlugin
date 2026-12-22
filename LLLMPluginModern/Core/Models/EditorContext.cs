@@ -36,6 +36,16 @@ namespace LLLMPluginModern.Core.Models
         /// <summary>Opaque host specific state (tracking spans etc.).</summary>
         public object Handle { get; set; }
 
+        /// <summary>
+        /// Whether an open assistant should switch to <paramref name="next"/> when it is called again. Coming back without
+        /// a selection keeps the code the conversation is about, as long as it is the same file.
+        /// </summary>
+        public bool ShouldSwitchTo(EditorContext next)
+        {
+            return next != null && next.IsAvailable
+                   && (next.HasSelection || !HasSelection || !string.Equals(FilePath, next.FilePath, StringComparison.OrdinalIgnoreCase));
+        }
+
         public bool HasSelection => !string.IsNullOrEmpty(SelectedText);
 
         public string FileName => string.IsNullOrEmpty(FilePath) ? "" : Path.GetFileName(FilePath);

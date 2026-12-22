@@ -11,7 +11,8 @@ namespace LLLMPluginModern.UI.Theming
     /// </summary>
     public static class ThemeManager
     {
-        private static readonly Dictionary<string, ResourceDictionary> Cache = new Dictionary<string, ResourceDictionary>();
+        // Resource dictionaries belong to the thread that loaded them.
+        [ThreadStatic] private static Dictionary<string, ResourceDictionary> _cache;
         private static Func<AppSettings> _settings = () => new AppSettings();
         private static Func<bool> _hostIsDark = () => true;
 
@@ -75,14 +76,15 @@ namespace LLLMPluginModern.UI.Theming
 
         private static ResourceDictionary Load(string name)
         {
-            if (!Cache.TryGetValue(name, out var dictionary))
+            var cache = _cache ?? (_cache = new Dictionary<string, ResourceDictionary>());
+            if (!cache.TryGetValue(name, out var dictionary))
             {
                 string assembly = typeof(ThemeManager).Assembly.GetName().Name;
                 dictionary = new ResourceDictionary
                 {
                     Source = new Uri($"pack://application:,,,/{assembly};component/UI/Themes/{name}.xaml", UriKind.Absolute)
                 };
-                Cache[name] = dictionary;
+                cache[name] = dictionary;
             }
             return dictionary;
         }
