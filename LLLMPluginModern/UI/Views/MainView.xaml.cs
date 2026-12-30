@@ -56,13 +56,11 @@ namespace LLLMPluginModern.UI.Views
         /// <summary>Restores the last size, clamped to the current screen so the footer is never off-screen.</summary>
         private void ApplyPreferredSize(double width, double height)
         {
-            var area = SystemParameters.WorkArea;
             if (width >= MinWidth)
                 Width = width;
             if (height >= MinHeight)
                 Height = height;
-            Width = Math.Min(Width, Math.Max(MinWidth, area.Width * 0.95));
-            Height = Math.Min(Height, Math.Max(MinHeight, area.Height * 0.92));
+            WindowFit.Apply(this, SystemParameters.WorkArea.Size);
         }
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)

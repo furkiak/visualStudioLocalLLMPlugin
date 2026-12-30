@@ -74,6 +74,13 @@ namespace LLLMPluginModern.UI.Controls
 
         public bool CanZoom => ResizeMode == ResizeMode.CanResize || ResizeMode == ResizeMode.CanResizeWithGrip;
 
+        /// <summary>The XAML is read: its size and minimum size are known.</summary>
+        protected override void OnInitialized(EventArgs e)
+        {
+            base.OnInitialized(e);
+            WindowFit.Apply(this, SystemParameters.WorkArea.Size);
+        }
+
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
