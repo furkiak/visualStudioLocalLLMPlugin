@@ -1,0 +1,21 @@
+name: Bindings
+
+# A misspelled binding does not fail the build: the control just stays empty. This finds it on the pull request.
+on:
+  push:
+    branches: [ master ]
+    paths: [ '**.xaml', '**.cs', '.github/workflows/bindings.yml' ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: furkiak/wpf-binding-lint@v0.3.0
+        with:
+          path: LLLMPluginModern
