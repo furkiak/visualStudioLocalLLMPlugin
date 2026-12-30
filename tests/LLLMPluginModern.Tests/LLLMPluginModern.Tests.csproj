@@ -15,10 +15,15 @@
     <Compile Include="..\..\LLLMPluginModern\Core\**\*.cs" Link="Linked\Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\LLLMPluginModern\Infrastructure\Http\Endpoints.cs" Link="Linked\Infrastructure\Endpoints.cs" />
     <Compile Include="..\..\LLLMPluginModern\Infrastructure\Services\SettingsService.cs" Link="Linked\Infrastructure\SettingsService.cs" />
+    <Compile Include="..\..\LLLMPluginModern\UI\Controls\WindowFit.cs" Link="Linked\UI\WindowFit.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <Reference Include="System.Security" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />

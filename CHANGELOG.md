@@ -2,6 +2,11 @@
 
 All notable changes to the Local LLM Plugin for Visual Studio.
 
+## [Unreleased]
+
+### Fixed
+- On a small screen, such as a 1080p laptop at 150%, the Settings window was taller than the screen and its Save button could be out of reach. Every window now fits the screen; the assistant also fits a 1080p screen at 200%.
+
 ## [4.1.0] — 2026-12-23
 
 ### Changed
